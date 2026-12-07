@@ -1,0 +1,329 @@
+---
+title: "Analysis & Dashboard"
+author: "Jeremy Zheng, Armin Maleki, Aarav Chhabra"
+date: today
+format:
+  dashboard:
+    theme: cosmo
+    embed-resources: true
+execute:
+  echo: true
+---
+
+# I: Introduce Your Topic {scrolling="true"}
+
+## Row {height="700px"}
+
+::: {.card title="1.1: Providing Topical Overview" fill="false"}
+![Electric vehicles and air quality.](ev_air_quality.svg){width="30%"}
+
+For our project, we want to see whether growing electric vehicle (EV) adoption goes along with better air quality. We focus on California, Texas, New York, Illinois, and Massachusetts in 2018, 2019, 2022, and 2023. We measure EV adoption using the percentage of registered light-duty vehicles that are fully electric. This lets us compare states with different numbers of vehicles and see how each state changed over time.
+
+There is a reason to explore this connection: the [EPA explains that all-electric vehicles have no tailpipe emissions](https://www.epa.gov/greenvehicles/electric-vehicle-myths), although producing the electricity to charge them can still create emissions. We want to see how EV adoption lines up with the air quality recorded in these states. [AirNow's explanation of the Air Quality Index](https://www.airnow.gov/aqi/aqi-basics/) shows how AQI describes air pollution in terms of health concerns. Our focus is on this measure of outdoor air quality, which is different from measuring greenhouse gas emissions.
+
+Our project asks three main questions: **How did EV registration shares change across the five states in the four years we studied?** **How did air quality change in those states over the same years?** **Within each state, did higher EV registration shares go along with better air quality, and was the pattern similar across states?**
+
+To answer these questions, we use the [EPA's Annual AQI by County data](https://aqs.epa.gov/aqsweb/airdata/download_files.html) and the [Department of Energy's vehicle registration data](https://afdc.energy.gov/vehicle-registration). We average county air quality measures within each state and join the two datasets by state and year, giving us 20 records. Our air quality measures are the average county median AQI and the average county percentage of reported days with good air quality. This comparison matters because it helps us explore how EV adoption fits into the bigger discussion about cleaner transportation and healthier communities.
+
+There are also limits to what we can say. Looking at five states does not tell us what is happening everywhere, and statewide averages can hide differences between neighborhoods. Without local income, race, or exposure information, we cannot tell which communities are benefiting or still facing the most pollution. Some counties have incomplete AQI reporting, and the vehicle counts are rounded. Weather, wildfires, industry, and changes in driving could also help explain the patterns. Even if EV shares and air quality change together, that alone does not show that EVs caused the change. Both datasets use published totals without individual driver identifiers, so our analysis does not require personal driver information.
+:::
+
+## Row {height="700px"}
+
+::: {.card title="1.2: Data Context"}
+**Dataset 1: EPA Annual Air Quality Index by County**
+
+The **U.S. Environmental Protection Agency (EPA)** publishes this dataset through AirData. The measurements come from outdoor monitors operated by EPA and state, local, and tribal agencies, as described on the [Air Quality System website](https://www.epa.gov/aqs). Anyone can access the files through the [EPA download page](https://aqs.epa.gov/aqsweb/airdata/download_files.html). The [AQI report guide](https://www.epa.gov/outdoor-air-quality-data/about-airdata-reports#aqi) explains what the columns mean.
+
+Each row summarizes one county's reported AQI values for one year. We use the 2018, 2019, 2022, and 2023 files, which the EPA download page lists as having 1,021, 1,023, 1,004, and 993 records, respectively. Our proposal's 2018 file has 18 columns, and filtering it to our five states leaves 159 reporting counties. These records include median AQI, the number of days with AQI data, and the number of days in each air quality category. Using monitoring data is helpful because it gives us recorded air quality values to compare across places and years. However, these records only cover counties and days with reported data, so they do not describe every neighborhood or each person's exposure. In our proposal's 2018 subset, 70 of the 159 counties reported fewer than 365 days, which means coverage was uneven.
+
+The annual files are publicly available here: [2018](https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_2018.zip), [2019](https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_2019.zip), [2022](https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_2022.zip), and [2023](https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_2023.zip).
+
+For each state and year, we average the county median AQI values and separately average the counties' good-day percentages. We calculate each county's percentage as `100 × Good Days / Days with AQI`. According to the [EPA's definitions](https://www.epa.gov/outdoor-air-quality-data/about-airdata-reports#aqi), good days have AQI values from 0 to 50. Lower AQI values and higher good-day percentages mean better reported air quality. Each county gets the same weight in our averages, regardless of its population. Our results therefore describe the average reporting county, rather than the average resident's exposure or a statewide median AQI.
+
+**Dataset 2: DOE Light-Duty Vehicle Registrations by State and Fuel Type**
+
+The **U.S. Department of Energy (DOE)** shares this dataset through its Alternative Fuels Data Center (AFDC). According to the [AFDC's source information](https://afdc.energy.gov/vehicle-registration?year=2018), the National Laboratory of the Rockies puts together the counts using registration data from Experian Information Solutions. The lab was previously called the National Renewable Energy Laboratory, as explained in its [official name history](https://www.nlr.gov/comm-standards/editorial/full-text).
+
+Each row shows a geographic area's registered light-duty vehicle counts through the selected year, split into 12 fuel categories. We use the tables for [2018](https://afdc.energy.gov/vehicle-registration?year=2018), [2019](https://afdc.energy.gov/vehicle-registration?year=2019), [2022](https://afdc.energy.gov/vehicle-registration?year=2022), and [2023](https://afdc.energy.gov/vehicle-registration?year=2023). Each table has 52 rows covering the 50 states, Washington, D.C., and a U.S. total, with 13 columns for the location and fuel counts. That gives us 208 published rows before we select our five states, leaving 20 state-year records. The fuel categories come from vehicle identification numbers (VINs), and the counts are rounded to the nearest 100 vehicles. Registration records are useful because they give us broad coverage of the registered light-duty fleet in each state. However, they do not tell us how far vehicles were driven or how much pollution they produced, and they leave out heavy-duty vehicles. VIN-based categories also miss aftermarket fuel conversions, and our five selected states do not represent a random sample of the country.
+
+We calculate EV registration share as `100 × Electric (EV) / Total Vehicles`. Total Vehicles includes all 12 fuel categories, including Unknown Fuel. Only fully electric vehicles count as EVs in the numerator; plug-in hybrids and regular hybrids are included in the total but stay in their own categories. This follows the categories in the [AFDC tables](https://afdc.energy.gov/vehicle-registration?year=2023). Because the counts are rounded and some fuel types are unknown, our percentages are approximate. Using percentages makes it easier to compare states with different fleet sizes.
+
+**How the Datasets Fit Together**
+
+The EPA data start at the county level, while the DOE data are at the state level. We first summarize the EPA records by state and year, then join them to the DOE records using **State** and **Year**. The final dataset has **20 records: five states across four years**. Since the same states appear more than once, these are repeated observations rather than 20 independent state samples. We also leave out 2020 and 2021, so we cannot describe every year between 2018 and 2023 or treat the data as a clean before-and-after experiment. The joined data let us compare EV adoption and air quality, but they do not establish cause and effect or tell us how the pattern differs between neighborhoods.
+:::
+
+# II: Three Questions with Visualizations {scrolling="true"}
+
+## Row {height="775px"}
+
+::: {.card title="2.1: Data Preparation" fill="false"}
+We use the joined and prepared dataset from the previous deliverable, so we do not repeat the cleaning here. That dataset has one row for each state and year, which gives 20 rows. It includes the average county median AQI, the average county good-day percent, the EV count and EV share, and the columns we added last time. Those columns are the change in EV share and good days since 2018, a Low, Medium, or High label for EV adoption, and a Before or After COVID label.
+
+**Loading the Prepared Data**
+
+We load the prepared dataset once so that every later section uses the same data. We also load `dplyr` and `ggplot2` here, and we do not load them again. The first column, `X`, is only a row number from when we saved the file, so we ignore it.
+
+```{r}
+library(dplyr)
+library(ggplot2)
+library(plotly)
+
+result_df <- read.csv("final_cleaned_df.csv")
+glimpse(result_df)
+```
+:::
+
+## Row {height="1800px"}
+
+::: {.card title="2.2: Question 1: How did EV registration shares change across the five states?" fill="false"}
+**Comparing 2018 and 2023**
+
+To see how much each state changed, we make a table with each state's EV share in 2018 and 2023, the difference, and how many times larger the 2023 share is. We use `group_by()` and `summarize()` to get one row per state, `mutate()` to calculate the two changes, and `arrange()` to sort the states from the biggest change to the smallest. We show the table without saving it, because we only need to read it here.
+
+```{r}
+result_df |>
+  group_by(State) |>
+  summarize(
+    EV_Pct_2018 = EV_Percentage[Year == 2018],
+    EV_Pct_2023 = EV_Percentage[Year == 2023]
+  ) |>
+  mutate(
+    Point_Change = EV_Pct_2023 - EV_Pct_2018,
+    Times_Larger = round(EV_Pct_2023 / EV_Pct_2018, 1)
+  ) |>
+  arrange(desc(Point_Change))
+```
+
+**What the Table Shows**
+
+We calculate both the difference and the ratio because they say different things. The difference shows how many more percentage points of the fleet are electric. The ratio shows how fast a state grew compared with its own starting point.
+
+California added the most, 2.58 percentage points, going from 0.83% to 3.41%. But it also had the slowest growth compared with its starting point, at about 4.1 times larger. The other four states grew about 7 to 9 times, but from very small starting points of 0.11% to 0.19%. So California is ahead in how many EVs it has, but the other states are catching up faster.
+
+**EV Share by State and Year**
+
+A bar chart works well here because we want to compare sizes across states and also see growth within each state. We put the states on the x-axis and give each year its own bar. The color of the bar shows the year, so a reader can follow the bars from left to right and see the share rise.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 5
+#| out-width: "45%"
+ggplot(result_df, aes(x = State, y = EV_Percentage, fill = as.character(Year))) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Electric Vehicle Share of Registered Vehicles by State and Year",
+    x = "State",
+    y = "Electric Vehicles (% of registered vehicles)",
+    fill = "Year"
+  )
+```
+
+**Answer to Question 1**
+
+In every state, the bars get taller from 2018 to 2023. California stands far above the others in every year. Its 2018 share of 0.83% was already close to Texas's 2023 share of 0.89%. The jump between 2019 and 2022 is bigger than the jump between 2018 and 2019. However, that gap covers three years and the first one covers only one, so we cannot say that adoption sped up. We also have no data for 2020 and 2021.
+
+EV share rose in all five states. In 2018, every state was at or under about 1%. By 2023, the states ranged from 0.89% in Texas to 3.41% in California. California led in every year, while the other four states grew faster compared with where they started. These shares are approximate, because the vehicle counts are rounded to the nearest 100, and plug-in hybrids are not counted as EVs.
+:::
+
+## Row {height="2800px"}
+
+::: {.card title="2.3: Question 2: How did air quality change in those states over the same years?" fill="false"}
+**Checking the Change from 2018 to 2023**
+
+We measure air quality in two ways. The first is the average county median AQI, where a lower number means cleaner air. The second is the average share of days in each county that had good air quality, where a higher number means cleaner air. Our data already has the change in good days since 2018, but not the change in AQI. We add it with `group_by()` and `mutate()`, so each state is compared only with its own 2018 value. We then use `filter()` to keep only 2023, `select()` to keep the columns we need, and `arrange()` to sort the states. We show the table without saving it.
+
+```{r}
+result_df |>
+  group_by(State) |>
+  mutate(AQI_Change_Since_2018 = round(Mean_County_Median_AQI - Mean_County_Median_AQI[Year == 2018], 2)) |>
+  filter(Year == 2023) |>
+  select(State, Mean_County_Median_AQI, AQI_Change_Since_2018, Mean_County_Good_Day_Pct, Good_Day_Change_Since_2018) |>
+  arrange(AQI_Change_Since_2018)
+```
+
+**What the Table Shows**
+
+California is the only state where air quality improved on both measures. Its AQI fell by 5.13 points and its good days rose by 12.32 points. In the other four states, the AQI went up by 0.77 to 2.78 points, which is slightly worse, and good days fell by 0.61 to 6.72 points. Illinois had the biggest drop in air quality on both measures.
+
+**Average AQI Over Time**
+
+A line chart shows how each state changes over time, and it lets us compare the states in one picture. We add a point for each real year, because we only have 2018, 2019, 2022, and 2023.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 5
+#| out-width: "45%"
+aqi_plot <- ggplot(result_df, aes(
+    x = Year,
+    y = Mean_County_Median_AQI,
+    color = State,
+    group = State,
+    text = paste(
+      "State:", State,
+      "<br>Year:", Year,
+      "<br>Average AQI:", round(Mean_County_Median_AQI, 2)
+    )
+  )) +
+  geom_line() +
+  geom_point(size = 2) +
+  labs(
+    title = "Average County Median AQI by State, 2018 to 2023",
+    x = "Year (2020 and 2021 not in data)",
+    y = "Average County Median AQI (lower is better)",
+    color = "State"
+  )
+ggplotly(aqi_plot)
+```
+
+New York has the lowest AQI in every year. California has the highest from 2018 to 2022, and Illinois passes it in 2023 (47.65 compared with 47.44). California's high 2018 value may be partly from wildfire smoke. [California had its worst wildfire season on record in 2018](https://weather.com/news/news/2019-03-11-california-wildfires-worst-year-ever-2018).
+
+**Good Air Days Over Time**
+
+We make the same kind of chart for good days, so we can see whether the second measure agrees with AQI. Here higher is better, so we label the y-axis to say what the number is.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 5
+#| out-width: "45%"
+ggplot(result_df, aes(x = Year, y = Mean_County_Good_Day_Pct, color = State)) +
+  geom_line() +
+  geom_point(size = 2) +
+  labs(
+    title = "Average Percent of Good Air Quality Days by State, 2018 to 2023",
+    x = "Year (2020 and 2021 not in data)",
+    y = "Average County Good Days (% of days with AQI data)",
+    color = "State"
+  )
+```
+
+This chart agrees with the AQI chart. New York and Massachusetts have the most good days, and California has the fewest, at 46.06% in 2018. In all five states, the highest share of good days came before 2023.
+
+**Answer to Question 2**
+
+Air quality did not improve across these states. By 2023, only California had better air than in 2018. The other four states had a slightly higher AQI and fewer good days. New York and Massachusetts have the cleanest air overall, and California and Illinois have the worst. There are limits to what we can say. The number of counties that report changes by year, for example Texas goes from 42 counties to 45. We also give every county the same weight, no matter how many people live there. So these results describe the average reporting county, not the average resident.
+:::
+
+## Row {height="1750px"}
+
+::: {.card title="2.4: Question 3: Did higher EV shares go along with better air quality within each state?" fill="false"}
+**Following Each State Over Time**
+
+A path chart is a good fit here because we want to see two things change together. We put EV share on the x-axis and AQI on the y-axis, so each point is one state in one year. The path connects the points in year order, and the year labels let us follow it. Moving right means more EVs, and moving down means cleaner air.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 5
+#| out-width: "45%"
+ggplot(result_df, aes(x = EV_Percentage, y = Mean_County_Median_AQI, color = State)) +
+  geom_path() +
+  geom_point(size = 2) +
+  geom_text(aes(label = Year), size = 3, vjust = -0.8, show.legend = FALSE) +
+  labs(
+    title = "EV Share and Average County Median AQI by State, 2018 to 2023",
+    x = "Electric Vehicles (% of registered vehicles)",
+    y = "Average County Median AQI (lower is better)",
+    color = "State"
+  )
+```
+
+All five paths move to the right, because EV share grows in every state. But the paths do not move down together. California's path ends lower than it began, from an AQI of 52.57 to 47.44, but it is not steady. The paths for the other four states stay flat or end slightly higher, which means slightly worse air.
+
+**Measuring the Pattern with a Correlation Coefficient**
+
+A chart can only suggest how strongly two measures move together, so we also calculate a correlation coefficient with `cor()`. This is a number between -1 and 1. A value near 1 means the two measures rise together, a value near -1 means one rises as the other falls, and a value near 0 means there is no straight-line pattern. The benefit is that it gives us one number for the direction and strength of the pattern in each state. We could do the same math by hand with `mean()` and `sum()`, but it would take many steps and be easy to get wrong. For AQI, a negative value means cleaner air as EVs grow. For good days, a positive value means cleaner air as EVs grow.
+
+```{r}
+result_df |>
+  group_by(State) |>
+  summarize(
+    Cor_EV_AQI = round(cor(EV_Percentage, Mean_County_Median_AQI), 2),
+    Cor_EV_GoodDays = round(cor(EV_Percentage, Mean_County_Good_Day_Pct), 2)
+  ) |>
+  arrange(Cor_EV_AQI)
+```
+
+**Reading the Numbers Carefully**
+
+California is the only state where both numbers point toward cleaner air as EVs grow, and both are weak: -0.42 for AQI and 0.40 for good days. In the other four states, both numbers point the other way. New York has the strongest pattern, with a correlation of 0.93 between EV share and AQI. Texas has a correlation of -1.00 for good days, which means its good days fell in a nearly perfect line as EV share grew.
+
+These numbers need careful reading. Each state only has four points, so one point can change a correlation a lot. California's value depends heavily on its 2018 point, which may include wildfire smoke. Also, EV share rises every year in every state. Any slow change in air quality over the same years will therefore show up as a correlation, whether or not EVs have anything to do with it.
+
+**Answer to Question 3**
+
+We do not find a consistent pattern between EV share and air quality. Only California shows a weak pattern toward cleaner air as EV share grew. The other four states show the opposite direction, although we do not think this means EVs make air worse. EVs are still a small part of all vehicles, under 3.5% even in California, so any effect would likely be small next to weather, wildfires, and industry. We also have only four years per state and nothing for 2020 and 2021. Our data can show that EV share and air quality changed together or did not, but it cannot show that one caused the other.
+:::
+
+## Row {height="300px"}
+
+::: {.card title="2.5: Tools Not Covered in Class" fill="false"}
+This list covers the R functions in sections 2.1 to 2.4 that we did not use in class activities, lectures, or readings. For each one, we say what problem it solves, why class tools could not solve it, and how we learned it.
+
+**arrange():** It sorts the rows of a table by the values in a column. We use it to rank the states, for example from the biggest EV share change to the smallest in the table in 2.2, and from the best to the worst air quality change in 2.3. The tools from class, like `filter()` and `summarize()`, choose rows or combine them, but none of them put the rows in order. Without sorting, a reader would have to scan the table to find the top state. We learned how to use it, and how to sort from largest to smallest with `desc()`, by reading the dplyr documentation. [dplyr documentation for arrange()](https://dplyr.tidyverse.org/reference/arrange.html)
+
+**geom_path():** It draws a line that connects points in the order of the rows in the data. We use it in 2.4 to draw each state's path through the years on a chart with EV share on the x-axis and AQI on the y-axis. `geom_line()` from class connects points in order along the x-axis, so on this chart it would jump back and forth and not follow the order of the years. We learned how to use it by reading the ggplot2 documentation. [ggplot2 documentation for geom_path()](https://ggplot2.tidyverse.org/reference/geom_path.html)
+:::
+
+# III: Conclusion {scrolling="true"}
+
+## Row {height="1000px"}
+
+::: {.card title="3.1: Takeaways" fill="false"}
+EV ownership grew in every state we studied between 2018 and 2023, but California was far ahead the whole time. Its EV share rose from 0.83% to 3.41%, while the other four states started around 0.1–0.2% and ended between 0.89% and 1.34%. One possible reason is that California has been quicker to adopt new technology, but our data only shows the gap, not what caused it.
+
+California was the only state where air quality clearly improved: its share of good air days rose from 46.06% to 58.38%, and its median AQI fell from 52.57 to 47.44. Even so, California still had the lowest share of good days of all five states in 2023. This may be because it has a large population and most of its cars still run on gas, so even with the most EVs, its air started from a much worse place than the other states. Meanwhile, the share of good days dropped in Illinois, Massachusetts, New York, and Texas.
+
+Our third question asked whether states with faster EV growth also saw better air quality. In California, the correlation between EV share and good air days was +0.40, meaning the two rose together over the years. However, in the other four states the correlation was negative (Illinois −0.67, Massachusetts −0.43, New York −0.55, Texas −1.00), meaning the share of good air days went down even as EVs became more common. Air quality depends on many things besides cars, such as weather, wildfires, and industry, and our analysis only looks at one of them. Each correlation is also based on only four years of data, so a single unusual year can change the result a lot. Overall, our data does not show a clear link between EV growth and better air quality yet.
+
+The table below compares 2018 and 2023 for each state, so the changes described above can be checked directly.
+
+```{r}
+result_df |>
+  filter(Year %in% c(2018, 2023)) |>
+  select(State, Year, EV_Percentage, Mean_County_Good_Day_Pct) |>
+  arrange(State, Year)
+```
+:::
+
+## Row {height="550px"}
+
+::: {.card title="3.2: Limits and Future Directions" fill="false"}
+We believe our analysis may make EVs look worse for air quality than they really are. We did not see much improvement in most states, but in 2023 smoke from Canadian wildfires made the air worse in places like [New York and Massachusetts](https://science.nasa.gov/earth/earth-observatory/smoke-smothers-the-northeast-151433/) and [Illinois](https://www.npr.org/2023/06/28/1184812177/chicago-detroit-pittsburgh-canada-wildfire-smoke) for reasons that have nothing to do with cars. Since 2023 is also the year with the most EVs, this smoke could make it look like air got worse as EVs grew. Our data also does not include emissions from making batteries or generating the electricity EVs use. These often happen at factories and power plants in other places, so county air monitors may not capture the full environmental effect of switching to EVs.
+
+In the future, we would like to look at a pollutant that mostly comes from cars, such as nitrogen dioxide (NO₂), instead of the overall AQI. The overall AQI mixes together pollution from many sources, including wildfires, industry, and weather, while a traffic-related pollutant would give a clearer picture of whether more EVs on the road actually lead to cleaner air.
+:::
+
+# IV: Group Information {scrolling="true"}
+
+## Row {height="200px"}
+
+::: {.card title="4.1: About Our Group"}
+Our group (AF-9) is interested in whether the growing number of electric vehicles in the United States goes along with better air quality, and how this differs across states.
+:::
+
+## Row {height="400px"}
+
+::: {.card title="4.2: Taolai Zheng"}
+**Taolai Zheng** (Information school; [taolaz\@uw.edu](mailto:taolaz@uw.edu))
+
+I'm interested in this topic because I care about the air pollution across different states.
+
+I like group working in informatics.
+:::
+
+::: {.card title="4.3: Aarav Chhabra"}
+**Aarav Chhabra** (College of Arts and Sciences, UW; [aaravc29\@uw.edu](mailto:aaravc29@uw.edu))
+
+I have had previous experience involving data air quality primarily working on a research to predict when will AQI level in India hit a certain threshold and thought to expand on it by working on American AQI data.
+
+I am interested in informatics because I like using data to find out correlations and visualizations between different kinds of stuff.
+:::
+
+::: {.card title="4.4: Armin Maleki"}
+**Armin Maleki** (Information School, University of Washington; [armin05\@uw.edu](mailto:armin05@uw.edu))
+
+I wanted to work on this topic because there are a lot of regulations on gas cars in the name of making air quality better, and I feel those regulations make the cars not as good as they used to be.
+
+I chose this major because I like to make technology easier to use for elderly people.
+:::
