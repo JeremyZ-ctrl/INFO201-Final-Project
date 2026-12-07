@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 190" role="img" aria-labelledby="ev-title ev-desc" style="width:100%;height:auto;">
+  <title id="ev-title">Electric mobility and air quality</title>
+  <desc id="ev-desc">An electric car beside a charging station, with a city skyline and air currents in the background.</desc>
+  <rect width="800" height="190" rx="18" fill="#edf7f4"/>
+  <g fill="#c9dfdb">
+    <rect x="24" y="56" width="39" height="88"/><rect x="73" y="35" width="48" height="109"/>
+    <rect x="132" y="69" width="34" height="75"/><rect x="176" y="47" width="39" height="97"/>
+  </g>
+  <path d="M20 150H310" stroke="#52776e" stroke-width="3"/>
+  <path d="M52 119L73 87H141L170 119H181V142H39V124Z" fill="#197c69"/>
+  <path d="M81 94H133L151 116H67Z" fill="#e6f5ff"/>
+  <circle cx="71" cy="142" r="13" fill="#24443e"/><circle cx="151" cy="142" r="13" fill="#24443e"/>
+  <rect x="234" y="92" width="35" height="58" rx="5" fill="#24443e"/>
+  <path d="M254 101L244 117H253L248 132L262 114H253Z" fill="#9de8b8"/>
+  <path d="M234 108H222V130H182" fill="none" stroke="#24443e" stroke-width="4"/>
+  <path d="M226 51H278Q294 51 294 39Q294 27 280 29M233 67H302" fill="none" stroke="#74aaa0" stroke-width="4" stroke-linecap="round"/>
+  <text x="337" y="72" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#24443e">Electric mobility &amp; air quality</text>
+  <text x="337" y="108" font-family="Arial, sans-serif" font-size="19" fill="#355e55">5 states · 4 observed years</text>
+  <text x="337" y="139" font-family="Arial, sans-serif" font-size="19" fill="#355e55">20 state-year records</text>
+</svg>
